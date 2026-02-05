@@ -1,0 +1,24 @@
+# Credentials
+*creds*.json
+*.env
+.env*
+
+# Private config
+TOOLS.md
+*private*
+
+# System files
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Logs
+*.log
+
+# Node
+node_modules/
