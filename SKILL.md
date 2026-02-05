@@ -19,7 +19,7 @@ When the user asks things like:
 
 ## What This Does
 
-This skill wraps the [Veeam Intelligence MCP server](https://github.com/VeeamHub/veeam-mcp-server) (running in Docker) and provides natural language access to:
+This skill wraps the Veeam Intelligence MCP server (running in Docker) and provides natural language access to:
 
 **Veeam Backup & Replication (VBR):**
 - Backup job status and history
@@ -44,20 +44,23 @@ This skill wraps the [Veeam Intelligence MCP server](https://github.com/VeeamHub
 
 ## Installation
 
-### 1. Download Veeam MCP Server
+### 1. Obtain Veeam Intelligence MCP Server
+
+The Veeam Intelligence MCP server is currently in **beta**. 
+
+**To obtain access:**
+- Contact Veeam directly or your Veeam account representative
+- Visit the official Veeam community forums
+- Check Veeam's official channels for beta program announcements
+
+Once you have the MCP server package, build the Docker image:
 
 ```bash
-git clone https://github.com/VeeamHub/veeam-mcp-server.git
-cd veeam-mcp-server
-```
-
-### 2. Build Docker Image
-
-```bash
+cd /path/to/veeam-mcp-server
 docker build -t veeam-intelligence-mcp-server .
 ```
 
-### 3. Install This Skill
+### 2. Install This Skill
 
 ```bash
 clawhub install veeam-mcp
@@ -197,7 +200,7 @@ If responses say "Basic mode is active", enable Veeam Intelligence on your serve
 
 ## References
 
-- [Veeam MCP Server (GitHub)](https://github.com/VeeamHub/veeam-mcp-server)
+- Veeam Intelligence MCP Server: Contact Veeam for beta access
 - [Model Context Protocol](https://modelcontextprotocol.io/)
 - [Veeam Intelligence Documentation](https://helpcenter.veeam.com/)
 

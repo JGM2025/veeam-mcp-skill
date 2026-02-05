@@ -1,39 +1,77 @@
-# Veeam MCP Skill - Quick Setup
+# Veeam MCP Skill for OpenClaw
 
-OpenClaw skill for querying Veeam Backup & Replication and Veeam ONE via the Veeam Intelligence MCP server.
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![OpenClaw](https://img.shields.io/badge/OpenClaw-Skill-blue)](https://openclaw.ai)
+[![ClawHub](https://img.shields.io/badge/ClawHub-Install-green)](https://clawhub.com/skills/veeam-mcp)
+
+Query Veeam Backup & Replication and Veeam ONE using natural language through the Veeam Intelligence MCP server and OpenClaw.
+
+## Features
+
+- 🔍 **Natural Language Queries** - Ask about backups in plain English
+- 📊 **Real-time Data** - Live backup status, repository capacity, job history
+- 🚨 **Alert Monitoring** - Check Veeam ONE alerts and infrastructure health
+- 🤖 **AI-Powered** - Leverages Veeam Intelligence for smart analysis
+- 🐳 **Docker-based** - Isolated, secure MCP server container
+- 🔐 **Secure** - Credentials stored locally, never exposed
+
+## Example Queries
+
+```
+"What backup jobs failed last night?"
+"Show me backup repository capacity"
+"Which VMs haven't been backed up this week?"
+"Check Veeam ONE alerts"
+"What's my backup success rate?"
+"Analyze backup performance trends"
+```
 
 ## Quick Start
 
-### 1. Prerequisites
+### Prerequisites
 
-- Docker installed
-- Veeam B&R or Veeam ONE with active license (not Community Edition)
-- Veeam Intelligence enabled on your Veeam servers
+- [OpenClaw](https://openclaw.ai) installed
+- Docker installed and running
+- Veeam Backup & Replication or Veeam ONE with active license
+- **Veeam Intelligence enabled** on your Veeam servers
 
-### 2. Install Veeam MCP Server
+### Installation
 
 ```bash
-git clone https://github.com/VeeamHub/veeam-mcp-server.git
-cd veeam-mcp-server
+# Install skill from ClawHub
+clawhub install veeam-mcp
+
+# Or clone manually
+git clone https://github.com/JGM2025/veeam-mcp-skill.git ~/.openclaw/workspace/skills/veeam-mcp
+```
+
+### Setup Veeam MCP Server
+
+The Veeam Intelligence MCP server is currently in **beta**.
+
+**To obtain access:**
+- Contact Veeam directly or your Veeam account representative
+- Visit official Veeam community forums
+- Check Veeam's official channels for beta program information
+
+Once you have the MCP server package:
+
+```bash
+cd /path/to/veeam-mcp-server
 docker build -t veeam-intelligence-mcp-server .
 ```
 
-### 3. Install This Skill
+### Configure Credentials
 
 ```bash
-clawhub install veeam-mcp
-```
+# Copy template
+cp ~/.openclaw/workspace/skills/veeam-mcp/credentials-template.json ~/.veeam-mcp-creds.json
 
-### 4. Configure Credentials
-
-Copy the template and fill in your details:
-
-```bash
-cp credentials-template.json ~/.veeam-mcp-creds.json
+# Edit with your details
 nano ~/.veeam-mcp-creds.json
 ```
 
-Example:
+Example `~/.veeam-mcp-creds.json`:
 ```json
 {
   "vbr": {
@@ -49,12 +87,12 @@ Example:
 }
 ```
 
-Lock it down:
+**Lock it down:**
 ```bash
 chmod 600 ~/.veeam-mcp-creds.json
 ```
 
-### 5. Test Connection
+### Test Connection
 
 ```bash
 cd ~/.openclaw/workspace/skills/veeam-mcp
@@ -62,95 +100,182 @@ cd ~/.openclaw/workspace/skills/veeam-mcp
 ./scripts/test-connection.sh vone
 ```
 
-### 6. Try a Query
-
-```bash
-./scripts/query-veeam.sh vbr "What backup jobs ran in the last 24 hours?"
-```
-
 ## Usage
 
 ### From OpenClaw
 
-Just ask naturally:
-- "What Veeam backup jobs failed yesterday?"
-- "Show me backup repository capacity"
-- "Check Veeam ONE alerts"
-- "Which VMs haven't been backed up this week?"
+Just ask naturally in any OpenClaw chat:
+
+```
+You: What backup jobs failed yesterday?
+Clawd: Analyzing backup jobs... [returns detailed status]
+
+You: Show me repository capacity
+Clawd: Your repository has 1.2TB free of 2TB total (40% used)
+```
 
 ### Command Line
 
 ```bash
-# Query VBR
-./scripts/query-veeam.sh vbr "your question here"
+# Query Veeam B&R
+./scripts/query-veeam.sh vbr "What backup jobs ran in the last 24 hours?"
 
 # Query Veeam ONE
-./scripts/query-veeam.sh vone "your question here"
+./scripts/query-veeam.sh vone "Show current infrastructure alerts"
 
-# List available tools
+# List available MCP tools
 ./scripts/list-tools.sh vbr
-./scripts/list-tools.sh vone
 ```
 
 ## Enable Advanced Mode
 
-For live data queries (not just documentation), enable **Veeam Intelligence** on your Veeam servers:
+For **live data queries** (not just documentation), enable Veeam Intelligence:
 
-**Veeam B&R:**
-1. Open console → Options → Veeam Intelligence Settings
-2. Enable AI assistant
+### Veeam Backup & Replication
+1. Open Veeam B&R console
+2. Go to **Options** → **Veeam Intelligence Settings**
+3. Enable the AI assistant
 
-**Veeam ONE:**
-1. Open console → Find Veeam Intelligence settings
-2. Enable feature
+### Veeam ONE
+1. Open Veeam ONE console
+2. Find **Veeam Intelligence** settings
+3. Enable the feature
 
-Without this, you'll only get documentation-based answers.
+Without Veeam Intelligence enabled, queries will only return documentation (Basic Mode).
+
+## Architecture
+
+```
+┌─────────────┐
+│   OpenClaw  │
+│   (Claude)  │
+└──────┬──────┘
+       │ Natural language
+       ▼
+┌─────────────┐
+│ Veeam MCP   │
+│   Skill     │
+└──────┬──────┘
+       │ JSON-RPC over STDIO
+       ▼
+┌─────────────┐
+│   Docker    │
+│ MCP Server  │
+└──────┬──────┘
+       │ REST API
+       ▼
+┌─────────────┐      ┌─────────────┐
+│  Veeam B&R  │      │  Veeam ONE  │
+│   + Intel   │      │   + Intel   │
+└─────────────┘      └─────────────┘
+```
+
+## Configuration
+
+### Username Formats
+
+- **Local accounts**: `".\\username"`
+- **Domain accounts**: `"DOMAIN\\username"` or `"username@domain.com"`
+- **Important**: Use single backslash in JSON
+
+### Multiple Servers
+
+Add additional Veeam servers to `~/.veeam-mcp-creds.json`:
+
+```json
+{
+  "vbr": { ... },
+  "vone": { ... },
+  "vbr-site2": {
+    "url": "https://veeam-dr.local:443/",
+    "username": ".\\administrator",
+    "password": "password"
+  }
+}
+```
 
 ## Troubleshooting
 
-### Connection fails
+### Connection Fails
 
-**Username format issues:**
-- Local account: `".\\username"`
-- Domain account: `"DOMAIN\\username"` or `"username@domain.com"`
-- Use single backslash in JSON
-
-**Docker permission denied:**
+**Check Docker permissions:**
 ```bash
 sudo usermod -aG docker $USER
 newgrp docker
 ```
 
-**Invalid credentials:**
-- Verify in `~/.veeam-mcp-creds.json`
-- Check JSON is valid: `cat ~/.veeam-mcp-creds.json | jq .`
+**Verify credentials:**
+```bash
+cat ~/.veeam-mcp-creds.json | jq .
+```
 
-### Basic Mode warning
+**Test Docker image:**
+```bash
+docker run -i --rm veeam-intelligence-mcp-server
+```
 
-Enable Veeam Intelligence on your servers for live data access.
+### "Basic Mode" Warning
+
+Enable Veeam Intelligence on your Veeam servers. Without it, only documentation queries work.
+
+### Invalid Username Format
+
+The Veeam API requires specific formats:
+- Try `".\\username"` (local)
+- Try `"DOMAIN\\username"` (domain)
+- Ensure **single backslash** in JSON: `".\\"` not `".\\\\"`
+
+## Security
+
+- ✅ Credentials stored locally only (`~/.veeam-mcp-creds.json`)
+- ✅ Docker container runs as non-root user
+- ✅ MCP communication via stdin/stdout (no network exposure)
+- ✅ HTTPS with self-signed cert support
+- ✅ No credentials in logs or command history
 
 ## Files
 
 ```
 veeam-mcp/
-├── SKILL.md                       # Full documentation
-├── README.md                      # This file
-├── credentials-template.json      # Template for credentials
+├── SKILL.md                    # Full documentation
+├── README.md                   # Quick setup guide
+├── credentials-template.json   # Credentials template
+├── .gitignore                  # Excludes credentials
 ├── scripts/
-│   ├── query-veeam.sh            # Main query interface
-│   ├── test-connection.sh        # Test connectivity
-│   ├── start-mcp.sh              # Interactive MCP session
-│   └── list-tools.sh             # Show available MCP tools
+│   ├── query-veeam.sh         # Main query interface
+│   ├── test-connection.sh     # Connection testing
+│   ├── start-mcp.sh           # Interactive MCP session
+│   └── list-tools.sh          # List MCP tools
 └── .clawhub/
-    └── metadata.json             # Skill metadata
+    └── metadata.json          # ClawHub metadata
 ```
+
+## Contributing
+
+Contributions welcome! Please:
+1. Fork the repository
+2. Create a feature branch
+3. Test thoroughly
+4. Submit a pull request
 
 ## Support
 
-- [Veeam MCP Server](https://github.com/VeeamHub/veeam-mcp-server)
-- [OpenClaw Discord](https://discord.com/invite/clawd)
-- [OpenClaw Docs](https://docs.openclaw.ai)
+- **Veeam MCP Server**: Contact Veeam for beta access
+- **OpenClaw**: [Discord](https://discord.com/invite/clawd) | [Docs](https://docs.openclaw.ai)
+- **Issues**: [GitHub Issues](https://github.com/JGM2025/veeam-mcp-skill/issues)
 
 ## License
 
-This skill is provided as-is. Veeam Intelligence MCP server is licensed separately by Veeam.
+MIT License - see [LICENSE](LICENSE) file for details.
+
+Veeam Intelligence MCP server is licensed separately by Veeam Software Group.
+
+## Acknowledgments
+
+- [Veeam Software](https://www.veeam.com/) for Veeam Intelligence MCP server
+- [Model Context Protocol](https://modelcontextprotocol.io/)
+- [OpenClaw](https://openclaw.ai/) community
+
+---
+
+**Made with 🐾 for the OpenClaw community**

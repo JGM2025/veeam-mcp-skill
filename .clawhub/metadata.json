@@ -1,6 +1,6 @@
 {
   "name": "veeam-mcp",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Query Veeam Backup & Replication and Veeam ONE via MCP server in Docker. Provides intelligent backup monitoring, job analysis, capacity planning, and infrastructure health checks.",
   "author": "OpenClaw Community",
   "tags": ["veeam", "backup", "monitoring", "mcp", "docker", "infrastructure"],
@@ -9,10 +9,10 @@
     "commands": ["jq", "docker"]
   },
   "externalDependencies": [
-    "Veeam MCP Server (https://github.com/VeeamHub/veeam-mcp-server)"
+    "Veeam Intelligence MCP Server (beta - contact Veeam for access)"
   ],
   "setup": [
-    "1. Clone and build Veeam MCP Server: git clone https://github.com/VeeamHub/veeam-mcp-server.git && cd veeam-mcp-server && docker build -t veeam-intelligence-mcp-server .",
+    "1. Obtain Veeam Intelligence MCP Server from Veeam (currently in beta). Build Docker image: cd /path/to/veeam-mcp-server && docker build -t veeam-intelligence-mcp-server .",
     "2. Create credentials file: cp credentials-template.json ~/.veeam-mcp-creds.json",
     "3. Edit credentials: nano ~/.veeam-mcp-creds.json",
     "4. Secure credentials: chmod 600 ~/.veeam-mcp-creds.json",
