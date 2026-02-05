@@ -18,9 +18,9 @@
     "4. Secure credentials: chmod 600 ~/.veeam-mcp-creds.json",
     "5. Test connection: ./scripts/test-connection.sh vbr"
   ],
-  "homepage": "https://github.com/your-username/veeam-mcp-skill",
+  "homepage": "https://github.com/JGM2025/veeam-mcp-skill",
   "repository": {
     "type": "git",
-    "url": "https://github.com/your-username/veeam-mcp-skill.git"
+    "url": "https://github.com/JGM2025/veeam-mcp-skill.git"
   }
 }
